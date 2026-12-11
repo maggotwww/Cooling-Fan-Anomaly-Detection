@@ -3,7 +3,12 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import certifi
+import ssl
 from pathlib import Path
+
+os.environ["SSL_CERT_FILE"] = certifi.where()
+os.environ["REQUESTS_CA_BUNDLE"] = certifi.where()
 
 BASE_DIR = Path(__file__).resolve().parent
 USERNAME = "maggotwww"
