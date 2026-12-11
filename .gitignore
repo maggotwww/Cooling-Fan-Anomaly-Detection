@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+实际数据/
+*.log
+cooling-fan-main/
+*.zip
