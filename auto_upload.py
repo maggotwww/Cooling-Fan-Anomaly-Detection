@@ -28,6 +28,8 @@ def run(command, env=None, check=True):
         cwd=BASE_DIR,
         env=env,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
@@ -107,7 +109,7 @@ def push(git, token):
     env["GIT_ASKPASS"] = str(launcher)
     env["GIT_TERMINAL_PROMPT"] = "0"
     try:
-        run([git, "push", "-u", "origin", "main"], env=env)
+        run([git, "-c", "http.schannelCheckRevoke=false", "push", "-u", "origin", "main"], env=env)
     finally:
         shutil.rmtree(folder, ignore_errors=True)
 
@@ -122,15 +124,20 @@ def main():
 
     run([git, "init"])
     run([git, "add", "."])
-    run([
-        git, "-c", "user.name=maggotwww",
-        "-c", "user.email=maggotwww@users.noreply.github.com",
-        "commit", "-m", COMMIT_MESSAGE,
-    ])
+    status = run([git, "status", "--porcelain"])
+    if status.stdout.strip():
+        run([
+            git, "-c", "user.name=maggotwww",
+            "-c", "user.email=maggotwww@users.noreply.github.com",
+            "commit", "-m", COMMIT_MESSAGE,
+        ])
+    else:
+        print("工作区无待提交改动，跳过 commit")
     run([git, "branch", "-M", "main"])
 
     remotes = subprocess.run(
         [git, "remote"], cwd=BASE_DIR, text=True,
+        encoding="utf-8", errors="replace",
         stdout=subprocess.PIPE, stderr=subprocess.PIPE,
     ).stdout.split()
     if "origin" in remotes:
